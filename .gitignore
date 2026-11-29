@@ -1,0 +1,7 @@
+*.csv
+*.copy
+*.dump
+*.sql.gz
+__pycache__/
+.venv/
+.env
