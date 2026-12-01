@@ -1,0 +1,49 @@
+=== B.Q1 / B.Q2: before index ===
+                                    QUERY PLAN                                    
+----------------------------------------------------------------------------------
+ Gather  (cost=1000.00..1886764.43 rows=15001 width=29)
+   Workers Planned: 2
+   ->  Parallel Seq Scan on played_in  (cost=0.00..1884264.33 rows=6250 width=29)
+         Filter: (name ~~ '%pele%'::text)
+(4 rows)
+
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..1886764.43 rows=15001 width=29) (actual time=0.662..10281.468 rows=250000.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=1128 read=1101856
+   ->  Parallel Seq Scan on played_in  (cost=0.00..1884264.33 rows=6250 width=29) (actual time=7.305..10185.153 rows=83333.33 loops=3)
+         Filter: (name ~~ '%pele%'::text)
+         Rows Removed by Filter: 49916667
+         Buffers: shared hit=1128 read=1101856
+ Planning Time: 0.051 ms
+ Execution Time: 10300.848 ms
+(10 rows)
+
+=== B.Q3 / B.Q4: after index ===
+CREATE INDEX
+ANALYZE
+                                    QUERY PLAN                                    
+----------------------------------------------------------------------------------
+ Gather  (cost=1000.00..1886764.43 rows=15001 width=29)
+   Workers Planned: 2
+   ->  Parallel Seq Scan on played_in  (cost=0.00..1884264.33 rows=6250 width=29)
+         Filter: (name ~~ '%pele%'::text)
+(4 rows)
+
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..1886764.43 rows=15001 width=29) (actual time=0.605..6609.183 rows=250000.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=1948 read=1101036
+   ->  Parallel Seq Scan on played_in  (cost=0.00..1884264.33 rows=6250 width=29) (actual time=3.644..6545.391 rows=83333.33 loops=3)
+         Filter: (name ~~ '%pele%'::text)
+         Rows Removed by Filter: 49916667
+         Buffers: shared hit=1948 read=1101036
+ Planning Time: 0.106 ms
+ Execution Time: 6629.739 ms
+(10 rows)
+
+DROP INDEX
