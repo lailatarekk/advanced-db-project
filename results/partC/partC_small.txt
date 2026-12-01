@@ -1,0 +1,35 @@
+                          QUERY PLAN                           
+---------------------------------------------------------------
+ Seq Scan on cup_matches  (cost=0.00..61.20 rows=893 width=26)
+   Filter: ((rating * '3'::numeric) > '20'::numeric)
+(2 rows)
+
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Seq Scan on cup_matches  (cost=0.00..61.20 rows=893 width=26) (actual time=0.022..0.342 rows=882.00 loops=1)
+   Filter: ((rating * '3'::numeric) > '20'::numeric)
+   Rows Removed by Filter: 1798
+   Buffers: shared hit=21
+ Planning Time: 0.036 ms
+ Execution Time: 0.360 ms
+(6 rows)
+
+CREATE INDEX
+ANALYZE
+                          QUERY PLAN                           
+---------------------------------------------------------------
+ Seq Scan on cup_matches  (cost=0.00..61.20 rows=893 width=26)
+   Filter: ((rating * '3'::numeric) > '20'::numeric)
+(2 rows)
+
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Seq Scan on cup_matches  (cost=0.00..61.20 rows=893 width=26) (actual time=0.008..0.280 rows=882.00 loops=1)
+   Filter: ((rating * '3'::numeric) > '20'::numeric)
+   Rows Removed by Filter: 1798
+   Buffers: shared hit=21
+ Planning Time: 0.037 ms
+ Execution Time: 0.300 ms
+(6 rows)
+
+DROP INDEX

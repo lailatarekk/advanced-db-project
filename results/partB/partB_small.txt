@@ -1,0 +1,35 @@
+                         QUERY PLAN                          
+-------------------------------------------------------------
+ Seq Scan on played_in  (cost=0.00..1170.00 rows=6 width=26)
+   Filter: (name ~~ '%pele%'::text)
+(2 rows)
+
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Seq Scan on played_in  (cost=0.00..1170.00 rows=6 width=26) (actual time=0.044..3.907 rows=118.00 loops=1)
+   Filter: (name ~~ '%pele%'::text)
+   Rows Removed by Filter: 58842
+   Buffers: shared hit=433
+ Planning Time: 0.040 ms
+ Execution Time: 3.916 ms
+(6 rows)
+
+CREATE INDEX
+ANALYZE
+                         QUERY PLAN                          
+-------------------------------------------------------------
+ Seq Scan on played_in  (cost=0.00..1170.00 rows=6 width=26)
+   Filter: (name ~~ '%pele%'::text)
+(2 rows)
+
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Seq Scan on played_in  (cost=0.00..1170.00 rows=6 width=26) (actual time=0.038..4.025 rows=118.00 loops=1)
+   Filter: (name ~~ '%pele%'::text)
+   Rows Removed by Filter: 58842
+   Buffers: shared hit=433
+ Planning Time: 0.039 ms
+ Execution Time: 4.035 ms
+(6 rows)
+
+DROP INDEX
