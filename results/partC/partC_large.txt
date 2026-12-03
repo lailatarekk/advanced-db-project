@@ -1,0 +1,37 @@
+=== C.Q1 / C.Q2: before index ===
+                              QUERY PLAN                               
+-----------------------------------------------------------------------
+ Seq Scan on cup_matches  (cost=0.00..338504.45 rows=5000010 width=26)
+   Filter: ((rating * '3'::numeric) > '20'::numeric)
+(2 rows)
+
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on cup_matches  (cost=0.00..338504.45 rows=5000010 width=26) (actual time=7.884..1609.503 rows=5025050.00 loops=1)
+   Filter: ((rating * '3'::numeric) > '20'::numeric)
+   Rows Removed by Filter: 9974950
+   Buffers: shared read=113504
+ Planning Time: 0.041 ms
+ Execution Time: 1727.745 ms
+(6 rows)
+
+=== C.Q3 / C.Q4: after index ===
+CREATE INDEX
+ANALYZE
+                              QUERY PLAN                               
+-----------------------------------------------------------------------
+ Seq Scan on cup_matches  (cost=0.00..338538.33 rows=5000763 width=25)
+   Filter: ((rating * '3'::numeric) > '20'::numeric)
+(2 rows)
+
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on cup_matches  (cost=0.00..338538.33 rows=5000763 width=25) (actual time=0.660..4268.529 rows=5025050.00 loops=1)
+   Filter: ((rating * '3'::numeric) > '20'::numeric)
+   Rows Removed by Filter: 9974950
+   Buffers: shared hit=632 read=112872
+ Planning Time: 0.090 ms
+ Execution Time: 4587.124 ms
+(6 rows)
+
+DROP INDEX
