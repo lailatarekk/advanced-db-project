@@ -1,0 +1,74 @@
+===== Part D =====
+Indexes before starting (should be only the primary keys):
+                      List of indexes
+ Schema |       Name       | Type  |  Owner   |    Table    
+--------+------------------+-------+----------+-------------
+ public | cup_matches_pkey | index | postgres | cup_matches
+ public | played_in_pkey   | index | postgres | played_in
+(2 rows)
+
+RESET
+D.Q1: no index on year
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=81.30..52472.33 rows=4444063 width=52) (actual time=0.885..701.387 rows=4440964.00 loops=1)
+   Hash Cond: (played_in.year = cup_matches.year)
+   Buffers: shared hit=454
+   ->  Seq Scan on played_in  (cost=0.00..1022.60 rows=58960 width=26) (actual time=0.024..9.877 rows=58960.00 loops=1)
+         Buffers: shared hit=433
+   ->  Hash  (cost=47.80..47.80 rows=2680 width=26) (actual time=0.825..0.826 rows=2680.00 loops=1)
+         Buckets: 4096  Batches: 1  Memory Usage: 192kB
+         Buffers: shared hit=21
+         ->  Seq Scan on cup_matches  (cost=0.00..47.80 rows=2680 width=26) (actual time=0.013..0.225 rows=2680.00 loops=1)
+               Buffers: shared hit=21
+ Planning:
+   Buffers: shared hit=100
+ Planning Time: 2.859 ms
+ Execution Time: 843.507 ms
+(14 rows)
+
+D.Q2: index on cup_matches.year
+CREATE INDEX
+ANALYZE
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=81.30..52472.33 rows=4444063 width=52) (actual time=0.673..753.114 rows=4440964.00 loops=1)
+   Hash Cond: (played_in.year = cup_matches.year)
+   Buffers: shared hit=454
+   ->  Seq Scan on played_in  (cost=0.00..1022.60 rows=58960 width=26) (actual time=0.016..5.526 rows=58960.00 loops=1)
+         Buffers: shared hit=433
+   ->  Hash  (cost=47.80..47.80 rows=2680 width=26) (actual time=0.625..0.627 rows=2680.00 loops=1)
+         Buckets: 4096  Batches: 1  Memory Usage: 192kB
+         Buffers: shared hit=21
+         ->  Seq Scan on cup_matches  (cost=0.00..47.80 rows=2680 width=26) (actual time=0.015..0.167 rows=2680.00 loops=1)
+               Buffers: shared hit=21
+ Planning:
+   Buffers: shared hit=21 read=1
+ Planning Time: 0.389 ms
+ Execution Time: 908.339 ms
+(14 rows)
+
+D.Q4: indexes on cup_matches.year and played_in.year
+CREATE INDEX
+ANALYZE
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=81.30..52470.46 rows=4443876 width=52) (actual time=0.636..593.315 rows=4440964.00 loops=1)
+   Hash Cond: (played_in.year = cup_matches.year)
+   Buffers: shared hit=454
+   ->  Seq Scan on played_in  (cost=0.00..1022.60 rows=58960 width=26) (actual time=0.018..3.461 rows=58960.00 loops=1)
+         Buffers: shared hit=433
+   ->  Hash  (cost=47.80..47.80 rows=2680 width=26) (actual time=0.585..0.586 rows=2680.00 loops=1)
+         Buckets: 4096  Batches: 1  Memory Usage: 192kB
+         Buffers: shared hit=21
+         ->  Seq Scan on cup_matches  (cost=0.00..47.80 rows=2680 width=26) (actual time=0.012..0.160 rows=2680.00 loops=1)
+               Buffers: shared hit=21
+ Planning:
+   Buffers: shared hit=21 read=1
+ Planning Time: 0.312 ms
+ Execution Time: 723.489 ms
+(14 rows)
+
+Cleanup: dropping Part D indexes before Part E
+DROP INDEX
+DROP INDEX
