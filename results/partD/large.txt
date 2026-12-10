@@ -1,0 +1,47 @@
+===== Part D =====
+Indexes before starting (should be only the primary keys):
+                      List of indexes
+ Schema |       Name       | Type  |  Owner   |    Table    
+--------+------------------+-------+----------+-------------
+ public | cup_matches_pkey | index | postgres | cup_matches
+ public | played_in_pkey   | index | postgres | played_in
+(2 rows)
+
+RESET
+D.Q1: no index on year
+                                     QUERY PLAN                                     
+------------------------------------------------------------------------------------
+ Hash Join  (cost=10000553533.00..718312960398.06 rows=62505328316685 width=55)
+   Hash Cond: (played_in.year = cup_matches.year)
+   ->  Seq Scan on played_in  (cost=0.00..2603031.04 rows=150005504 width=29)
+   ->  Hash  (cost=263489.78..263489.78 rows=15000178 width=26)
+         ->  Seq Scan on cup_matches  (cost=0.00..263489.78 rows=15000178 width=26)
+(5 rows)
+
+D.Q2: index on cup_matches.year
+CREATE INDEX
+ANALYZE
+                                     QUERY PLAN                                     
+------------------------------------------------------------------------------------
+ Hash Join  (cost=10005503528.84..719405880398.90 rows=62502556119709 width=55)
+   Hash Cond: (cup_matches.year = played_in.year)
+   ->  Seq Scan on cup_matches  (cost=0.00..263479.45 rows=14999145 width=26)
+   ->  Hash  (cost=2603031.04..2603031.04 rows=150005504 width=29)
+         ->  Seq Scan on played_in  (cost=0.00..2603031.04 rows=150005504 width=29)
+(5 rows)
+
+D.Q4: indexes on cup_matches.year and played_in.year
+CREATE INDEX
+ANALYZE
+                                     QUERY PLAN                                     
+------------------------------------------------------------------------------------
+ Hash Join  (cost=10005503359.24..719423036813.99 rows=62485847207439 width=55)
+   Hash Cond: (cup_matches.year = played_in.year)
+   ->  Seq Scan on cup_matches  (cost=0.00..263479.45 rows=14999145 width=26)
+   ->  Hash  (cost=2602973.44..2602973.44 rows=149999744 width=29)
+         ->  Seq Scan on played_in  (cost=0.00..2602973.44 rows=149999744 width=29)
+(5 rows)
+
+Cleanup: dropping Part D indexes before Part E
+DROP INDEX
+DROP INDEX

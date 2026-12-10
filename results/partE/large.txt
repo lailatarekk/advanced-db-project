@@ -1,0 +1,91 @@
+===== Part E (large) =====
+Indexes before starting (should be only the primary keys):
+                      List of indexes
+ Schema |       Name       | Type  |  Owner   |    Table    
+--------+------------------+-------+----------+-------------
+ public | cup_matches_pkey | index | postgres | cup_matches
+ public | played_in_pkey   | index | postgres | played_in
+(2 rows)
+
+RESET
+E.Q1: default planner
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=553502.76..5703537.64 rows=149999744 width=55) (actual time=6200.821..195361.686 rows=150000000.00 loops=1)
+   Hash Cond: (played_in.mid = cup_matches.mid)
+   Buffers: shared hit=15612 read=1200852, temp read=1033096 written=1033096
+   ->  Seq Scan on played_in  (cost=0.00..2602973.44 rows=149999744 width=29) (actual time=0.621..56540.254 rows=150000000.00 loops=1)
+         Buffers: shared hit=14886 read=1088090
+   ->  Hash  (cost=263479.45..263479.45 rows=14999145 width=26) (actual time=6126.847..6126.848 rows=15000000.00 loops=1)
+         Buckets: 131072  Batches: 256  Memory Usage: 4513kB
+         Buffers: shared hit=726 read=112762, temp written=89262
+         ->  Seq Scan on cup_matches  (cost=0.00..263479.45 rows=14999145 width=26) (actual time=0.416..2387.412 rows=15000000.00 loops=1)
+               Buffers: shared hit=726 read=112762
+ Planning:
+   Buffers: shared hit=137
+ Planning Time: 20.805 ms
+ Execution Time: 200696.246 ms
+(14 rows)
+
+E.Q2: hash join disabled
+SET
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=17076965.49..33089424.10 rows=149999744 width=55) (actual time=141283.461..230061.139 rows=150000000.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=103632 read=1322413, temp read=2940874 written=2944387
+   ->  Merge Join  (cost=17075965.49..18088449.70 rows=62499893 width=55) (actual time=150980.955..194523.453 rows=50000000.00 loops=3)
+         Merge Cond: (played_in.mid = cup_matches.mid)
+         Buffers: shared hit=103632 read=1322413, temp read=2940874 written=2944387
+         ->  Sort  (cost=14306966.07..14463215.81 rows=62499893 width=29) (actual time=128477.029..152733.114 rows=50000000.00 loops=3)
+               Sort Key: played_in.mid
+               Sort Method: external merge  Disk: 2075040kB
+               Buffers: shared hit=14678 read=1088306, temp read=2296664 written=2299355
+               Worker 0:  Sort Method: external merge  Disk: 2039960kB
+               Worker 1:  Sort Method: external merge  Disk: 2009504kB
+               ->  Parallel Seq Scan on played_in  (cost=0.00..1727974.93 rows=62499893 width=29) (actual time=5.106..35734.860 rows=50000000.00 loops=3)
+                     Buffers: shared hit=14670 read=1088306
+         ->  Sort  (cost=2768993.81..2806491.67 rows=14999145 width=26) (actual time=22502.749..25712.367 rows=14989735.00 loops=3)
+               Sort Key: cup_matches.mid
+               Sort Method: external merge  Disk: 572664kB
+               Buffers: shared hit=88954 read=234107, temp read=644210 written=645032
+               Worker 0:  Sort Method: external merge  Disk: 572656kB
+               Worker 1:  Sort Method: external merge  Disk: 572664kB
+               ->  Seq Scan on cup_matches  (cost=0.00..263479.45 rows=14999145 width=26) (actual time=6.264..9219.645 rows=15000000.00 loops=3)
+                     Buffers: shared hit=88954 read=234107
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.204 ms
+ Execution Time: 238435.616 ms
+(27 rows)
+
+E.Q3: hash join and merge join disabled
+SET
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.45..294302696.33 rows=149999744 width=55) (actual time=4.131..96541.539 rows=150000000.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=44965316 read=1256348
+   ->  Nested Loop  (cost=0.45..279301721.93 rows=62499893 width=55) (actual time=12.381..72817.617 rows=50000000.00 loops=3)
+         Buffers: shared hit=44965316 read=1256348
+         ->  Parallel Seq Scan on played_in  (cost=0.00..1727974.93 rows=62499893 width=29) (actual time=9.515..6412.124 rows=50000000.00 loops=3)
+               Buffers: shared hit=337 read=1102639
+         ->  Memoize  (cost=0.45..5.13 rows=1 width=26) (actual time=0.001..0.001 rows=1.00 loops=150000000)
+               Cache Key: played_in.mid
+               Cache Mode: logical
+               Estimates: capacity=67650 distinct keys=483620 lookups=62499893 hit percent=13.88%
+               Hits: 40452087  Misses: 4495097  Evictions: 4430075  Overflows: 0  Memory Usage: 8193kB
+               Buffers: shared hit=44964979 read=153709
+               Worker 0:  Hits: 46854061  Misses: 5206491  Evictions: 5141476  Overflows: 0  Memory Usage: 8193kB
+               Worker 1:  Hits: 47692615  Misses: 5299649  Evictions: 5234634  Overflows: 0  Memory Usage: 8193kB
+               ->  Index Scan using cup_matches_pkey on cup_matches  (cost=0.43..5.12 rows=1 width=26) (actual time=0.004..0.004 rows=1.00 loops=15001237)
+                     Index Cond: (mid = played_in.mid)
+                     Index Searches: 15001237
+                     Buffers: shared hit=44964979 read=153709
+ Planning Time: 0.169 ms
+ Execution Time: 106499.321 ms
+(22 rows)
+
+RESET
